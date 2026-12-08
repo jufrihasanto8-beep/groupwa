@@ -218,8 +218,7 @@ const today = new Date().toISOString().slice(0, 10);
 $('#f-dari').value = today;
 $('#f-sampai').value = today;
 
-loadGroups();
-load();
+loadConfig().then(() => { loadGroups(); load(); });
 </script>
 </body>
 </html>
