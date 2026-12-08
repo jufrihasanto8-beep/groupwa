@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Grup — Asisten WA Grup</title>
+<style>
+:root {
+  --bg: #0f1117; --bg2: #1a1d27; --bg3: #242836; --border: #2e3345;
+  --text: #e4e6ed; --text2: #9ca3b4; --accent: #6c8cff; --accent2: #4a6adf;
+  --green: #34d399; --red: #f87171; --yellow: #fbbf24;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+a { color: var(--accent); text-decoration: none; }
+.nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 8px; height: 56px; overflow-x: auto; }
+.nav-brand { font-weight: 700; font-size: 15px; margin-right: 16px; white-space: nowrap; }
+.nav a { padding: 8px 14px; border-radius: 8px; font-size: 14px; color: var(--text2); transition: .15s; white-space: nowrap; }
+.nav a:hover, .nav a.active { background: var(--bg3); color: var(--text); }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: .15s; }
+.btn:hover { background: var(--accent2); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-danger { background: var(--red); }
+.btn-danger:hover { background: #e05050; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+.btn-ghost:hover { border-color: var(--text2); color: var(--text); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; color: var(--text2); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:hover td { background: var(--bg2); }
+.empty { text-align: center; padding: 40px; color: var(--text2); }
+
+.toggle { position: relative; width: 36px; height: 20px; display: inline-block; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle .slider { position: absolute; inset: 0; background: var(--bg3); border-radius: 20px; cursor: pointer; transition: .2s; }
+.toggle .slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--text2); border-radius: 50%; transition: .2s; }
+.toggle input:checked + .slider { background: var(--accent); }
+.toggle input:checked + .slider::before { transform: translateX(16px); background: #fff; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; background: var(--bg3); color: var(--text2); margin: 1px; }
+
+/* Modal */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 100; align-items: center; justify-content: center; }
+.modal-bg.show { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 90%; max-width: 500px; }
+.modal h2 { font-size: 16px; margin-bottom: 16px; }
+.modal-close { float: right; background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.form-group input, .form-group select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+.form-row { display: flex; gap: 10px; }
+.form-row .form-group { flex: 1; }
+.form-check { display: flex; align-items: center; gap: 8px; }
+.form-check label { font-size: 13px; color: var(--text); margin: 0; cursor: pointer; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.hint { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 999; animation: fadeIn .2s; }
+.toast-ok { background: rgba(52,211,153,.15); color: var(--green); border: 1px solid var(--green); }
+.toast-err { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid var(--red); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+
+@media (max-width: 600px) {
+  .nav { padding: 0 12px; } .container { padding: 16px 12px; }
+  table { font-size: 12px; } th, td { padding: 8px 6px; }
+  .form-row { flex-direction: column; gap: 0; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">Asisten WA Grup</span>
+  <a href="index.html">Dashboard</a>
+  <a href="log.html">Log</a>
+  <a href="grup.html" class="active">Grup</a>
+  <a href="setting.html">Setting</a>
+</nav>
+
+<div class="container">
+  <h1>Manage Grup <button class="btn" onclick="openModal()">+ Tambah Grup</button></h1>
+
+  <table>
+    <thead><tr><th>Nama</th><th>JID</th><th>Aktif</th><th>PII</th><th>Semangat</th><th>Sumber Data</th><th>Aksi</th></tr></thead>
+    <tbody id="grup-body"><tr><td colspan="7" class="empty">Memuat...</td></tr></tbody>
+  </table>
+</div>
+
+<!-- Modal tambah/edit -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <h2 id="modal-title">Tambah Grup</h2>
+    <input type="hidden" id="edit-id">
+    <div class="form-group">
+      <label>JID Grup</label>
+      <input id="f-jid" placeholder="120363000000000000@g.us">
+      <div class="hint">Ketik "bot, !jid" di grup untuk lihat JID di log VPS</div>
+    </div>
+    <div class="form-group">
+      <label>Nama Grup</label>
+      <input id="f-nama" placeholder="Tim ADSY">
+    </div>
+    <div class="form-group">
+      <label>Sumber Data (pisah koma)</label>
+      <input id="f-sources" value="botwa,autopilot">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" id="f-aktif" checked>
+          <label for="f-aktif">Aktif</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" id="f-pii">
+          <label for="f-pii">Tampilkan PII</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" id="f-semangat">
+          <label for="f-semangat">Pesan Semangat</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn" onclick="saveGrup()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+let groups = [];
+
+async function load() {
+  try {
+    groups = await SB.get('grup_bot_groups', '?select=*&order=nama.asc');
+    render();
+  } catch (e) {
+    toast('Gagal memuat: ' + e.message, false);
+  }
+}
+
+function render() {
+  const tbody = $('#grup-body');
+  if (!groups.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada grup. Klik + Tambah Grup.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = groups.map(g => `<tr>
+    <td><strong>${escHtml(g.nama || '-')}</strong></td>
+    <td style="font-size:11px;color:var(--text2)">${escHtml(g.jid)}</td>
+    <td>${toggleHtml('aktif', g.id, g.aktif)}</td>
+    <td>${toggleHtml('pii', g.id, g.allow_pii)}</td>
+    <td>${toggleHtml('semangat', g.id, g.semangat)}</td>
+    <td>${(g.sources || []).map(s => `<span class="tag">${escHtml(s)}</span>`).join(' ')}</td>
+    <td>
+      <button class="btn btn-sm btn-ghost" onclick="editGrup(${g.id})">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="hapusGrup(${g.id},'${escHtml(g.nama || g.jid)}')">Hapus</button>
+    </td>
+  </tr>`).join('');
+}
+
+function toggleHtml(field, id, val) {
+  return `<label class="toggle"><input type="checkbox" ${val ? 'checked' : ''} onchange="toggleField(${id},'${field}',this.checked)"><span class="slider"></span></label>`;
+}
+
+async function toggleField(id, field, val) {
+  const col = field === 'pii' ? 'allow_pii' : field;
+  try {
+    await SB.patch('grup_bot_groups', `?id=eq.${id}`, { [col]: val, updated_at: new Date().toISOString() });
+    const g = groups.find(x => x.id === id);
+    if (g) g[col] = val;
+    toast(`${field} ${val ? 'aktif' : 'nonaktif'}`);
+  } catch (e) {
+    toast('Gagal: ' + e.message, false);
+    load();
+  }
+}
+
+function openModal(g) {
+  $('#modal-title').textContent = g ? 'Edit Grup' : 'Tambah Grup';
+  $('#edit-id').value = g ? g.id : '';
+  $('#f-jid').value = g ? g.jid : '';
+  $('#f-nama').value = g ? (g.nama || '') : '';
+  $('#f-sources').value = g ? (g.sources || []).join(',') : 'botwa,autopilot';
+  $('#f-aktif').checked = g ? g.aktif : true;
+  $('#f-pii').checked = g ? g.allow_pii : false;
+  $('#f-semangat').checked = g ? g.semangat : false;
+  $('#f-jid').disabled = !!g;
+  $('#modal').classList.add('show');
+}
+
+function closeModal() { $('#modal').classList.remove('show'); }
+
+function editGrup(id) {
+  const g = groups.find(x => x.id === id);
+  if (g) openModal(g);
+}
+
+async function saveGrup() {
+  const id = $('#edit-id').value;
+  const jid = $('#f-jid').value.trim();
+  const nama = $('#f-nama').value.trim();
+  if (!jid || !jid.includes('@g.us')) { toast('JID tidak valid (harus ...@g.us)', false); return; }
+
+  const data = {
+    jid, nama,
+    aktif: $('#f-aktif').checked,
+    allow_pii: $('#f-pii').checked,
+    semangat: $('#f-semangat').checked,
+    sources: $('#f-sources').value.split(',').map(s => s.trim()).filter(Boolean),
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    if (id) {
+      delete data.jid;
+      await SB.patch('grup_bot_groups', `?id=eq.${id}`, data);
+      toast('Grup diupdate');
+    } else {
+      await SB.post('grup_bot_groups', data);
+      toast('Grup ditambahkan');
+    }
+    closeModal();
+    load();
+  } catch (e) {
+    toast('Gagal: ' + e.message, false);
+  }
+}
+
+async function hapusGrup(id, nama) {
+  if (!confirm(`Hapus grup "${nama}"?`)) return;
+  try {
+    await SB.del('grup_bot_groups', `?id=eq.${id}`);
+    toast('Grup dihapus');
+    load();
+  } catch (e) {
+    toast('Gagal: ' + e.message, false);
+  }
+}
+
+load();
+</script>
+</body>
+</html>
