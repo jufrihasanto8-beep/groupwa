@@ -95,10 +95,16 @@ tr:hover td { background: var(--bg2); }
     <button class="modal-close" onclick="closeModal()">&times;</button>
     <h2 id="modal-title">Tambah Grup</h2>
     <input type="hidden" id="edit-id">
-    <div class="form-group">
+    <div class="form-group" id="fg-jid-select">
+      <label>Pilih Grup WhatsApp</label>
+      <select id="f-jid-select" onchange="onSelectGrup()">
+        <option value="">-- Memuat grup dari WA... --</option>
+      </select>
+      <div class="hint">Grup yang terhubung ke WhatsApp bot</div>
+    </div>
+    <div class="form-group" id="fg-jid-text" style="display:none">
       <label>JID Grup</label>
-      <input id="f-jid" placeholder="120363000000000000@g.us">
-      <div class="hint">Ketik "bot, !jid" di grup untuk lihat JID di log VPS</div>
+      <input id="f-jid" readonly style="color:var(--text2)">
     </div>
     <div class="form-group">
       <label>Nama Grup</label>
@@ -138,6 +144,26 @@ tr:hover td { background: var(--bg2); }
 <script src="app.js"></script>
 <script>
 let groups = [];
+let waGroups = [];
+
+async function loadWaGroups() {
+  await loadVpsUrl();
+  if (!CONFIG.VPS_URL) return;
+  try {
+    const r = await fetch(`/api/vps?url=${encodeURIComponent(CONFIG.VPS_URL)}&path=/groups`);
+    const data = await r.json();
+    waGroups = data.groups || [];
+  } catch {}
+}
+
+function onSelectGrup() {
+  const sel = $('#f-jid-select');
+  const opt = sel.options[sel.selectedIndex];
+  if (opt && opt.value) {
+    $('#f-jid').value = opt.value;
+    $('#f-nama').value = opt.dataset.nama || '';
+  }
+}
 
 async function load() {
   try {
@@ -194,7 +220,24 @@ function openModal(g) {
   $('#f-aktif').checked = g ? g.aktif : true;
   $('#f-pii').checked = g ? g.allow_pii : false;
   $('#f-semangat').checked = g ? g.semangat : false;
-  $('#f-jid').disabled = !!g;
+
+  if (g) {
+    // Edit mode: sembunyikan dropdown, tampilkan JID readonly
+    $('#fg-jid-select').style.display = 'none';
+    $('#fg-jid-text').style.display = 'block';
+  } else {
+    // Tambah mode: tampilkan dropdown
+    $('#fg-jid-select').style.display = 'block';
+    $('#fg-jid-text').style.display = 'none';
+    const sel = $('#f-jid-select');
+    const existingJids = new Set(groups.map(x => x.jid));
+    const available = waGroups.filter(w => !existingJids.has(w.jid));
+    sel.innerHTML = available.length
+      ? '<option value="">-- Pilih grup --</option>' + available.map(w =>
+          `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)} (${w.size} anggota)</option>`
+        ).join('')
+      : '<option value="">Semua grup sudah terdaftar</option>';
+  }
   $('#modal').classList.add('show');
 }
 
@@ -207,9 +250,9 @@ function editGrup(id) {
 
 async function saveGrup() {
   const id = $('#edit-id').value;
-  const jid = $('#f-jid').value.trim();
+  const jid = id ? $('#f-jid').value.trim() : ($('#f-jid-select').value || $('#f-jid').value.trim());
   const nama = $('#f-nama').value.trim();
-  if (!jid || !jid.includes('@g.us')) { toast('JID tidak valid (harus ...@g.us)', false); return; }
+  if (!jid || !jid.includes('@g.us')) { toast('Pilih grup dari dropdown dulu', false); return; }
 
   const data = {
     jid, nama,
@@ -247,7 +290,7 @@ async function hapusGrup(id, nama) {
   }
 }
 
-loadConfig().then(load);
+loadConfig().then(() => { load(); loadWaGroups(); });
 </script>
 </body>
 </html>
