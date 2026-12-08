@@ -232,11 +232,15 @@ function openModal(g) {
     const sel = $('#f-jid-select');
     const existingJids = new Set(groups.map(x => x.jid));
     const available = waGroups.filter(w => !existingJids.has(w.jid));
-    sel.innerHTML = available.length
-      ? '<option value="">-- Pilih grup --</option>' + available.map(w =>
-          `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)} (${w.size} anggota)</option>`
-        ).join('')
-      : '<option value="">Semua grup sudah terdaftar</option>';
+    if (!waGroups.length) {
+      sel.innerHTML = '<option value="">Gagal memuat grup dari WA. Pastikan VPS URL diisi di Setting.</option>';
+    } else if (!available.length) {
+      sel.innerHTML = '<option value="">Semua grup sudah terdaftar</option>';
+    } else {
+      sel.innerHTML = '<option value="">-- Pilih grup (' + available.length + ') --</option>' + available.map(w =>
+        `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)} (${w.size} anggota)</option>`
+      ).join('');
+    }
   }
   $('#modal').classList.add('show');
 }

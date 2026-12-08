@@ -5,7 +5,7 @@ export default async function handler(req, res) {
   if (!vpsUrl) return res.status(400).json({ error: 'url parameter required' });
 
   // Hanya izinkan path tertentu
-  if (!['/health', '/qr'].includes(path)) return res.status(400).json({ error: 'invalid path' });
+  if (!['/health', '/qr', '/groups'].includes(path)) return res.status(400).json({ error: 'invalid path' });
 
   try {
     const ctrl = new AbortController();
