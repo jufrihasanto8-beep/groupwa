@@ -46,6 +46,12 @@ h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
 .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
 .save-bar { margin-top: 24px; display: flex; gap: 10px; }
 
+.wa-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 14px; }
+.wa-box .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.dot-green { background: #34d399; box-shadow: 0 0 6px #34d399; }
+.dot-red { background: #f87171; box-shadow: 0 0 6px #f87171; }
+.dot-yellow { background: #fbbf24; }
+
 .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 999; animation: fadeIn .2s; }
 .toast-ok { background: rgba(52,211,153,.15); color: var(--green); border: 1px solid var(--green); }
 .toast-err { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid var(--red); }
@@ -133,11 +139,25 @@ h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
     </div>
   </div>
 
-  <h2>Koneksi VPS</h2>
+  <h2>Koneksi VPS & WhatsApp</h2>
   <div class="form-group">
     <label>URL VPS Bot</label>
     <input id="s-vps_url" placeholder="http://IP-VPS:3100">
-    <div class="hint">Untuk cek status koneksi dari dashboard. Kosongkan kalau belum deploy.</div>
+    <div class="hint">Untuk cek status koneksi + scan QR dari dashboard</div>
+  </div>
+
+  <div class="wa-status" id="wa-section">
+    <div class="wa-box" id="wa-box">
+      <div id="wa-info" style="margin-bottom:12px; font-size:14px; color:var(--text2)">Klik "Cek Status" untuk mulai</div>
+      <div id="qr-container" style="display:none; text-align:center; padding:16px; background:#fff; border-radius:12px; width:fit-content; margin: 0 auto 12px;">
+        <canvas id="qr-canvas"></canvas>
+      </div>
+      <div id="wa-connected" style="display:none; text-align:center; padding:20px;">
+        <div style="font-size:40px; margin-bottom:8px;">&#10003;</div>
+        <div style="font-size:16px; font-weight:600; color:var(--green)">WhatsApp Terhubung</div>
+      </div>
+      <button class="btn" onclick="checkWa()" id="btn-check">Cek Status</button>
+    </div>
   </div>
 
   <div class="save-bar">
@@ -146,8 +166,66 @@ h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
+let qrInterval = null;
+
+async function checkWa() {
+  const vpsUrl = $('#s-vps_url').value.trim();
+  if (!vpsUrl) { toast('Isi URL VPS dulu', false); return; }
+
+  const info = $('#wa-info');
+  const qrBox = $('#qr-container');
+  const connBox = $('#wa-connected');
+  info.innerHTML = '<span class="dot dot-yellow"></span> Menghubungi VPS...';
+  qrBox.style.display = 'none';
+  connBox.style.display = 'none';
+
+  // Poll tiap 3 detik sampai connected
+  if (qrInterval) clearInterval(qrInterval);
+  qrInterval = setInterval(() => pollQr(vpsUrl), 3000);
+  pollQr(vpsUrl);
+}
+
+async function pollQr(vpsUrl) {
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch(`${vpsUrl}/qr`, { signal: ctrl.signal });
+    const data = await r.json();
+
+    const info = $('#wa-info');
+    const qrBox = $('#qr-container');
+    const connBox = $('#wa-connected');
+
+    if (data.wa_connected) {
+      // Sudah terhubung
+      info.innerHTML = '<span class="dot dot-green"></span> WhatsApp terhubung';
+      qrBox.style.display = 'none';
+      connBox.style.display = 'block';
+      if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
+    } else if (data.qr) {
+      // Ada QR, tampilkan
+      info.innerHTML = '<span class="dot dot-yellow"></span> Scan QR di bawah dari WhatsApp nomor bot → Perangkat Tertaut';
+      qrBox.style.display = 'block';
+      connBox.style.display = 'none';
+      const canvas = $('#qr-canvas');
+      QRCode.toCanvas(canvas, data.qr, { width: 280, margin: 2 });
+    } else {
+      // Belum ada QR, belum connected
+      info.innerHTML = '<span class="dot dot-yellow"></span> Bot sedang menyiapkan QR...';
+      qrBox.style.display = 'none';
+      connBox.style.display = 'none';
+    }
+  } catch {
+    $('#wa-info').innerHTML = '<span class="dot dot-red"></span> VPS tidak merespons. Pastikan URL benar dan bot sudah jalan.';
+    $('#qr-container').style.display = 'none';
+    $('#wa-connected').style.display = 'none';
+    if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
+  }
+}
+
 const FIELDS = [
   { key: 'model', el: 's-model', type: 'select' },
   { key: 'effort', el: 's-effort', type: 'select' },
