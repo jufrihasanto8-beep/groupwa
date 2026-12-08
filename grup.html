@@ -17,23 +17,50 @@ a { color: var(--accent); text-decoration: none; }
 .nav-brand { font-weight: 700; font-size: 15px; margin-right: 16px; white-space: nowrap; }
 .nav a { padding: 8px 14px; border-radius: 8px; font-size: 14px; color: var(--text2); transition: .15s; white-space: nowrap; }
 .nav a:hover, .nav a.active { background: var(--bg3); color: var(--text); }
-.container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
 h1 { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
 .btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: .15s; }
 .btn:hover { background: var(--accent2); }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; }
 .btn-danger { background: var(--red); }
 .btn-danger:hover { background: #e05050; }
 .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
 .btn-ghost:hover { border-color: var(--text2); color: var(--text); }
+.btn-green { background: var(--green); color: #000; }
 
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; padding: 10px 12px; color: var(--text2); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
-td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-tr:hover td { background: var(--bg2); }
-.empty { text-align: center; padding: 40px; color: var(--text2); }
+/* Grid cards per grup */
+.grup-grid { display: flex; flex-direction: column; gap: 16px; }
+.grup-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.grup-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; user-select: none; }
+.grup-header:hover { background: var(--bg3); }
+.grup-name { font-weight: 600; font-size: 15px; flex: 1; }
+.grup-name small { font-weight: 400; font-size: 11px; color: var(--text2); display: block; margin-top: 2px; }
+.grup-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 500; }
+.badge-on { background: rgba(52,211,153,.12); color: var(--green); }
+.badge-off { background: var(--bg3); color: var(--text2); }
+.badge-blue { background: rgba(108,140,255,.12); color: var(--accent); }
+.badge-yellow { background: rgba(251,191,36,.12); color: var(--yellow); }
+.chevron { color: var(--text2); font-size: 18px; transition: transform .2s; }
+.grup-card.open .chevron { transform: rotate(180deg); }
+.grup-body { display: none; padding: 0 20px 20px; border-top: 1px solid var(--border); }
+.grup-card.open .grup-body { display: block; }
 
-.toggle { position: relative; width: 36px; height: 20px; display: inline-block; }
+/* Sections inside card */
+.section { margin-top: 16px; }
+.section-title { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.field-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.field-row .field { flex: 1; }
+.field label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+.field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 13px; font-family: inherit; }
+.field textarea { resize: vertical; min-height: 50px; }
+.field .hint { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+.toggle-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.toggle-row .label { font-size: 13px; flex: 1; }
+.toggle-row .label small { font-size: 11px; color: var(--text2); display: block; }
+.toggle { position: relative; width: 36px; height: 20px; display: inline-block; flex-shrink: 0; }
 .toggle input { opacity: 0; width: 0; height: 0; }
 .toggle .slider { position: absolute; inset: 0; background: var(--bg3); border-radius: 20px; cursor: pointer; transition: .2s; }
 .toggle .slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--text2); border-radius: 50%; transition: .2s; }
@@ -42,21 +69,35 @@ tr:hover td { background: var(--bg2); }
 
 .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; background: var(--bg3); color: var(--text2); margin: 1px; }
 
-/* Modal */
+/* Jadwal list */
+.jadwal-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.jadwal-item { display: flex; align-items: center; gap: 8px; background: var(--bg); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 12px; }
+.jadwal-item .jam { font-weight: 600; min-width: 45px; }
+.jadwal-item .tipe { color: var(--text2); flex: 1; }
+.jadwal-item .del { background: none; border: none; color: var(--red); cursor: pointer; font-size: 15px; padding: 0 2px; }
+.jadwal-add { display: flex; gap: 6px; align-items: center; }
+.jadwal-add input, .jadwal-add select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 6px; font-size: 12px; }
+.jadwal-add input[type=time] { width: 90px; }
+
+/* Sumber data config */
+.source-item { display: flex; align-items: center; gap: 8px; background: var(--bg); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 6px; font-size: 12px; }
+.source-item .name { font-weight: 600; min-width: 80px; }
+.source-item .del { background: none; border: none; color: var(--red); cursor: pointer; font-size: 15px; padding: 0 2px; margin-left: auto; }
+.source-add { display: flex; gap: 6px; margin-top: 6px; }
+.source-add input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 6px; font-size: 12px; flex: 1; }
+
+.card-actions { display: flex; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* Modal tambah */
 .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 100; align-items: center; justify-content: center; }
 .modal-bg.show { display: flex; }
-.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 90%; max-width: 500px; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 90%; max-width: 460px; }
 .modal h2 { font-size: 16px; margin-bottom: 16px; }
 .modal-close { float: right; background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; }
-.form-group { margin-bottom: 14px; }
-.form-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-.form-group input, .form-group select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px; }
-.form-row { display: flex; gap: 10px; }
-.form-row .form-group { flex: 1; }
-.form-check { display: flex; align-items: center; gap: 8px; }
-.form-check label { font-size: 13px; color: var(--text); margin: 0; cursor: pointer; }
-.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-.hint { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.modal .field { margin-bottom: 12px; }
+.modal .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+.empty { text-align: center; padding: 40px; color: var(--text2); }
 
 .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 999; animation: fadeIn .2s; }
 .toast-ok { background: rgba(52,211,153,.15); color: var(--green); border: 1px solid var(--green); }
@@ -65,8 +106,8 @@ tr:hover td { background: var(--bg2); }
 
 @media (max-width: 600px) {
   .nav { padding: 0 12px; } .container { padding: 16px 12px; }
-  table { font-size: 12px; } th, td { padding: 8px 6px; }
-  .form-row { flex-direction: column; gap: 0; }
+  .grup-header { padding: 12px 14px; }
+  .field-row { flex-direction: column; gap: 0; }
 }
 </style>
 </head>
@@ -81,62 +122,35 @@ tr:hover td { background: var(--bg2); }
 </nav>
 
 <div class="container">
-  <h1>Manage Grup <button class="btn" onclick="openModal()">+ Tambah Grup</button></h1>
-
-  <table>
-    <thead><tr><th>Nama</th><th>JID</th><th>Aktif</th><th>PII</th><th>Semangat</th><th>Sumber Data</th><th>Aksi</th></tr></thead>
-    <tbody id="grup-body"><tr><td colspan="7" class="empty">Memuat...</td></tr></tbody>
-  </table>
+  <h1>Manage Grup <button class="btn" onclick="openAddModal()">+ Tambah Grup</button></h1>
+  <div class="grup-grid" id="grup-grid">
+    <div class="empty">Memuat...</div>
+  </div>
 </div>
 
-<!-- Modal tambah/edit -->
-<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+<!-- Modal tambah grup -->
+<div class="modal-bg" id="add-modal" onclick="if(event.target===this)closeAddModal()">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal()">&times;</button>
-    <h2 id="modal-title">Tambah Grup</h2>
-    <input type="hidden" id="edit-id">
-    <div class="form-group" id="fg-jid-select">
+    <button class="modal-close" onclick="closeAddModal()">&times;</button>
+    <h2>Tambah Grup</h2>
+    <div class="field">
       <label>Pilih Grup WhatsApp</label>
-      <select id="f-jid-select" onchange="onSelectGrup()">
+      <select id="add-jid-select" onchange="onSelectGrup()">
         <option value="">-- Memuat grup dari WA... --</option>
       </select>
       <div class="hint">Grup yang terhubung ke WhatsApp bot</div>
     </div>
-    <div class="form-group" id="fg-jid-text" style="display:none">
-      <label>JID Grup</label>
-      <input id="f-jid" readonly style="color:var(--text2)">
+    <div class="field">
+      <label>Nama</label>
+      <input id="add-nama" placeholder="Tim Akuisisi ADSY">
     </div>
-    <div class="form-group">
-      <label>Nama Grup</label>
-      <input id="f-nama" placeholder="Tim ADSY">
-    </div>
-    <div class="form-group">
-      <label>Sumber Data (pisah koma)</label>
-      <input id="f-sources" value="botwa,autopilot">
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <div class="form-check">
-          <input type="checkbox" id="f-aktif" checked>
-          <label for="f-aktif">Aktif</label>
-        </div>
-      </div>
-      <div class="form-group">
-        <div class="form-check">
-          <input type="checkbox" id="f-pii">
-          <label for="f-pii">Tampilkan PII</label>
-        </div>
-      </div>
-      <div class="form-group">
-        <div class="form-check">
-          <input type="checkbox" id="f-semangat">
-          <label for="f-semangat">Pesan Semangat</label>
-        </div>
-      </div>
+    <div class="field">
+      <label>Deskripsi</label>
+      <textarea id="add-deskripsi" placeholder="Grup tim akuisisi, monitor CS AI, closing rate, omzet harian"></textarea>
     </div>
     <div class="form-actions">
-      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
-      <button class="btn" onclick="saveGrup()">Simpan</button>
+      <button class="btn btn-ghost" onclick="closeAddModal()">Batal</button>
+      <button class="btn" onclick="addGrup()">Tambah</button>
     </div>
   </div>
 </div>
@@ -157,11 +171,10 @@ async function loadWaGroups() {
 }
 
 function onSelectGrup() {
-  const sel = $('#f-jid-select');
+  const sel = $('#add-jid-select');
   const opt = sel.options[sel.selectedIndex];
   if (opt && opt.value) {
-    $('#f-jid').value = opt.value;
-    $('#f-nama').value = opt.dataset.nama || '';
+    $('#add-nama').value = opt.dataset.nama || '';
   }
 }
 
@@ -175,108 +188,275 @@ async function load() {
 }
 
 function render() {
-  const tbody = $('#grup-body');
+  const grid = $('#grup-grid');
   if (!groups.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada grup. Klik + Tambah Grup.</td></tr>';
+    grid.innerHTML = '<div class="empty">Belum ada grup. Klik + Tambah Grup.</div>';
     return;
   }
-  tbody.innerHTML = groups.map(g => `<tr>
-    <td><strong>${escHtml(g.nama || '-')}</strong></td>
-    <td style="font-size:11px;color:var(--text2)">${escHtml(g.jid)}</td>
-    <td>${toggleHtml('aktif', g.id, g.aktif)}</td>
-    <td>${toggleHtml('pii', g.id, g.allow_pii)}</td>
-    <td>${toggleHtml('semangat', g.id, g.semangat)}</td>
-    <td>${(g.sources || []).map(s => `<span class="tag">${escHtml(s)}</span>`).join(' ')}</td>
-    <td>
-      <button class="btn btn-sm btn-ghost" onclick="editGrup(${g.id})">Edit</button>
-      <button class="btn btn-sm btn-danger" onclick="hapusGrup(${g.id},'${escHtml(g.nama || g.jid)}')">Hapus</button>
-    </td>
-  </tr>`).join('');
+  grid.innerHTML = groups.map((g, idx) => renderCard(g, idx)).join('');
 }
 
-function toggleHtml(field, id, val) {
-  return `<label class="toggle"><input type="checkbox" ${val ? 'checked' : ''} onchange="toggleField(${id},'${field}',this.checked)"><span class="slider"></span></label>`;
+function renderCard(g, idx) {
+  const cfg = g.laporan_config || {};
+  const jadwal = cfg.jadwal || [];
+  const sources = g.sources || [];
+  const semCfg = g.semangat_config || {};
+
+  // Badges
+  const badges = [];
+  badges.push(g.aktif ? '<span class="badge badge-on">Aktif</span>' : '<span class="badge badge-off">Nonaktif</span>');
+  if (g.allow_pii) badges.push('<span class="badge badge-yellow">PII</span>');
+  if (cfg.template && jadwal.length) badges.push(`<span class="badge badge-blue">Laporan ${jadwal.length}x</span>`);
+  if (g.semangat) badges.push('<span class="badge badge-on">Semangat</span>');
+  sources.forEach(s => badges.push(`<span class="tag">${escHtml(s)}</span>`));
+
+  return `<div class="grup-card" id="card-${g.id}">
+    <div class="grup-header" onclick="toggleCard(${g.id})">
+      <div class="grup-name">
+        ${escHtml(g.nama || g.jid)}
+        <small>${escHtml(g.jid)}${g.deskripsi ? ' — ' + escHtml(g.deskripsi).slice(0,80) : ''}</small>
+      </div>
+      <div class="grup-badges">${badges.join('')}</div>
+      <span class="chevron">&#9660;</span>
+    </div>
+    <div class="grup-body">
+
+      <!-- DASAR -->
+      <div class="section">
+        <div class="section-title">Dasar</div>
+        <div class="field-row">
+          <div class="field"><label>Nama</label><input value="${escHtml(g.nama || '')}" onchange="patchField(${g.id},'nama',this.value)"></div>
+          <div class="field"><label>JID</label><input value="${escHtml(g.jid)}" readonly style="color:var(--text2)"></div>
+        </div>
+        <div class="field"><label>Deskripsi</label><textarea onchange="patchField(${g.id},'deskripsi',this.value)">${escHtml(g.deskripsi || '')}</textarea><div class="hint">Konteks grup untuk bot — apa yang dimonitor, tujuan grup</div></div>
+        <div class="toggle-row">
+          <div class="label">Bot Aktif<small>Bot menjawab pertanyaan di grup ini</small></div>
+          <label class="toggle"><input type="checkbox" ${g.aktif ? 'checked' : ''} onchange="patchField(${g.id},'aktif',this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="label">Tampilkan PII<small>Nama & HP customer lengkap (tidak disamarkan)</small></div>
+          <label class="toggle"><input type="checkbox" ${g.allow_pii ? 'checked' : ''} onchange="patchField(${g.id},'allow_pii',this.checked)"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <!-- SUMBER DATA -->
+      <div class="section">
+        <div class="section-title">Sumber Data</div>
+        <div class="hint" style="margin-bottom:8px">Sumber Supabase yang bisa diakses bot di grup ini. Tambah sumber baru di Setting VPS (.env).</div>
+        <div id="sources-${g.id}">
+          ${sources.map((s, si) => `<div class="source-item"><span class="name">${escHtml(s)}</span><button class="del" onclick="removeSource(${g.id},${si})">&times;</button></div>`).join('')}
+        </div>
+        <div class="source-add">
+          <input id="src-input-${g.id}" placeholder="nama sumber (misal: botwa)" list="src-list">
+          <button class="btn btn-xs" onclick="addSource(${g.id})">+ Tambah</button>
+        </div>
+      </div>
+
+      <!-- LAPORAN OTOMATIS -->
+      <div class="section">
+        <div class="section-title">Laporan Otomatis</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Template</label>
+            <select id="tpl-${g.id}" onchange="onTemplateChange(${g.id})">
+              <option value="" ${!cfg.template ? 'selected' : ''}>-- Tidak ada --</option>
+              <option value="akuisisi" ${cfg.template === 'akuisisi' ? 'selected' : ''}>Akuisisi (lead, closing, omzet, per advertiser)</option>
+            </select>
+          </div>
+        </div>
+        <div id="jadwal-wrap-${g.id}" style="${cfg.template ? '' : 'display:none'}">
+          <label style="font-size:11px;color:var(--text2);margin-bottom:4px;display:block">Jadwal Kirim (WIB)</label>
+          <div class="jadwal-list" id="jadwal-${g.id}">
+            ${jadwal.map((j, ji) => jadwalItemHtml(g.id, j, ji)).join('')}
+            ${!jadwal.length ? '<div style="font-size:12px;color:var(--text2);padding:4px">Belum ada jadwal</div>' : ''}
+          </div>
+          <div class="jadwal-add">
+            <input type="time" id="jam-${g.id}" value="09:40" step="60">
+            <select id="tipe-${g.id}">
+              <option value="intraday">Intraday (00:00 s/d jam)</option>
+              <option value="rekap">Rekap (kemarin full)</option>
+            </select>
+            <button class="btn btn-xs" onclick="addJadwal(${g.id})">+</button>
+          </div>
+          <div class="hint">Intraday = data dari jam 00:00 sampai jam laporan hari ini. Rekap = data kemarin satu hari penuh.</div>
+        </div>
+      </div>
+
+      <!-- SEMANGAT -->
+      <div class="section">
+        <div class="section-title">Pesan Semangat</div>
+        <div class="toggle-row">
+          <div class="label">Kirim pesan semangat<small>Pesan motivasi terjadwal ke grup ini</small></div>
+          <label class="toggle"><input type="checkbox" ${g.semangat ? 'checked' : ''} onchange="patchField(${g.id},'semangat',this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="field-row" style="margin-top:8px">
+          <div class="field">
+            <label>Jadwal (cron WIB)</label>
+            <input value="${escHtml(semCfg.cron || '0 8 * * 1-6')}" onchange="patchSemangat(${g.id},'cron',this.value)" placeholder="0 8 * * 1-6">
+            <div class="hint">Default: Senin-Sabtu jam 08:00</div>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <div class="toggle-row" style="padding:0">
+              <div class="label" style="font-size:12px">Pakai AI<small>AI + data vs template acak</small></div>
+              <label class="toggle"><input type="checkbox" ${semCfg.pakai_ai !== false ? 'checked' : ''} onchange="patchSemangat(${g.id},'pakai_ai',this.checked)"><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="card-actions">
+        <button class="btn btn-sm btn-green" onclick="saveCard(${g.id})">Simpan</button>
+        <button class="btn btn-sm btn-ghost" onclick="load()">Reset</button>
+        <button class="btn btn-sm btn-danger" style="margin-left:auto" onclick="hapusGrup(${g.id},'${escHtml(g.nama || g.jid)}')">Hapus Grup</button>
+      </div>
+    </div>
+  </div>`;
 }
 
-async function toggleField(id, field, val) {
-  const col = field === 'pii' ? 'allow_pii' : field;
+function jadwalItemHtml(gid, j, ji) {
+  return `<div class="jadwal-item"><span class="jam">${j.jam}</span><span class="tipe">${j.tipe === 'rekap' ? 'Rekap (kemarin)' : 'Intraday'}</span><button class="del" onclick="removeJadwal(${gid},${ji})">&times;</button></div>`;
+}
+
+function toggleCard(id) {
+  const card = $(`#card-${id}`);
+  card.classList.toggle('open');
+}
+
+// ── Inline patching ──
+async function patchField(id, field, value) {
   try {
-    await SB.patch('grup_bot_groups', `?id=eq.${id}`, { [col]: val, updated_at: new Date().toISOString() });
+    await SB.patch('grup_bot_groups', `?id=eq.${id}`, { [field]: value, updated_at: new Date().toISOString() });
     const g = groups.find(x => x.id === id);
-    if (g) g[col] = val;
-    toast(`${field} ${val ? 'aktif' : 'nonaktif'}`);
+    if (g) g[field] = value;
+    toast(`${field} disimpan`);
   } catch (e) {
     toast('Gagal: ' + e.message, false);
-    load();
   }
 }
 
-function openModal(g) {
-  $('#modal-title').textContent = g ? 'Edit Grup' : 'Tambah Grup';
-  $('#edit-id').value = g ? g.id : '';
-  $('#f-jid').value = g ? g.jid : '';
-  $('#f-nama').value = g ? (g.nama || '') : '';
-  $('#f-sources').value = g ? (g.sources || []).join(',') : 'botwa,autopilot';
-  $('#f-aktif').checked = g ? g.aktif : true;
-  $('#f-pii').checked = g ? g.allow_pii : false;
-  $('#f-semangat').checked = g ? g.semangat : false;
-
-  if (g) {
-    // Edit mode: sembunyikan dropdown, tampilkan JID readonly
-    $('#fg-jid-select').style.display = 'none';
-    $('#fg-jid-text').style.display = 'block';
-  } else {
-    // Tambah mode: tampilkan dropdown
-    $('#fg-jid-select').style.display = 'block';
-    $('#fg-jid-text').style.display = 'none';
-    const sel = $('#f-jid-select');
-    const existingJids = new Set(groups.map(x => x.jid));
-    const available = waGroups.filter(w => !existingJids.has(w.jid));
-    if (!waGroups.length) {
-      sel.innerHTML = '<option value="">Gagal memuat grup dari WA. Pastikan VPS URL diisi di Setting.</option>';
-    } else if (!available.length) {
-      sel.innerHTML = '<option value="">Semua grup sudah terdaftar</option>';
-    } else {
-      sel.innerHTML = '<option value="">-- Pilih grup (' + available.length + ') --</option>' + available.map(w =>
-        `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)} (${w.size} anggota)</option>`
-      ).join('');
-    }
-  }
-  $('#modal').classList.add('show');
-}
-
-function closeModal() { $('#modal').classList.remove('show'); }
-
-function editGrup(id) {
+// ── Sources ──
+function getGroupSources(id) {
   const g = groups.find(x => x.id === id);
-  if (g) openModal(g);
+  return g?.sources || [];
 }
 
-async function saveGrup() {
-  const id = $('#edit-id').value;
-  const jid = id ? $('#f-jid').value.trim() : ($('#f-jid-select').value || $('#f-jid').value.trim());
-  const nama = $('#f-nama').value.trim();
-  if (!jid || !jid.includes('@g.us')) { toast('Pilih grup dari dropdown dulu', false); return; }
+async function addSource(id) {
+  const input = $(`#src-input-${id}`);
+  const name = input.value.trim().toLowerCase();
+  if (!name) return;
+  const sources = [...getGroupSources(id)];
+  if (sources.includes(name)) { toast('Sudah ada', false); return; }
+  sources.push(name);
+  await patchField(id, 'sources', sources);
+  input.value = '';
+  load();
+}
 
-  const data = {
-    jid, nama,
-    aktif: $('#f-aktif').checked,
-    allow_pii: $('#f-pii').checked,
-    semangat: $('#f-semangat').checked,
-    sources: $('#f-sources').value.split(',').map(s => s.trim()).filter(Boolean),
-    updated_at: new Date().toISOString(),
-  };
+async function removeSource(id, idx) {
+  const sources = [...getGroupSources(id)];
+  sources.splice(idx, 1);
+  await patchField(id, 'sources', sources);
+  load();
+}
 
+// ── Laporan config ──
+function getLaporanConfig(id) {
+  const g = groups.find(x => x.id === id);
+  return g?.laporan_config || {};
+}
+
+function onTemplateChange(id) {
+  const tpl = $(`#tpl-${id}`).value;
+  $(`#jadwal-wrap-${id}`).style.display = tpl ? 'block' : 'none';
+}
+
+async function addJadwal(id) {
+  const jam = $(`#jam-${id}`).value;
+  const tipe = $(`#tipe-${id}`).value;
+  if (!jam) return;
+  const cfg = { ...getLaporanConfig(id) };
+  cfg.jadwal = cfg.jadwal || [];
+  if (cfg.jadwal.some(j => j.jam === jam)) { toast('Jam sudah ada', false); return; }
+  cfg.jadwal.push({ jam, tipe });
+  cfg.jadwal.sort((a, b) => a.jam.localeCompare(b.jam));
+  cfg.template = $(`#tpl-${id}`).value || cfg.template;
+  await patchField(id, 'laporan_config', cfg);
+  load();
+}
+
+async function removeJadwal(id, idx) {
+  const cfg = { ...getLaporanConfig(id) };
+  cfg.jadwal = cfg.jadwal || [];
+  cfg.jadwal.splice(idx, 1);
+  await patchField(id, 'laporan_config', cfg);
+  load();
+}
+
+// Save all card fields at once
+async function saveCard(id) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  // Collect template
+  const tpl = $(`#tpl-${id}`).value;
+  const cfg = { ...getLaporanConfig(id), template: tpl };
+  if (!tpl) cfg.jadwal = [];
   try {
-    if (id) {
-      delete data.jid;
-      await SB.patch('grup_bot_groups', `?id=eq.${id}`, data);
-      toast('Grup diupdate');
-    } else {
-      await SB.post('grup_bot_groups', data);
-      toast('Grup ditambahkan');
-    }
-    closeModal();
+    await SB.patch('grup_bot_groups', `?id=eq.${id}`, { laporan_config: cfg, updated_at: new Date().toISOString() });
+    g.laporan_config = cfg;
+    toast('Disimpan');
+    render();
+  } catch (e) {
+    toast('Gagal: ' + e.message, false);
+  }
+}
+
+// Semangat config
+async function patchSemangat(id, key, value) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  const cfg = { ...(g.semangat_config || {}), [key]: value };
+  await patchField(id, 'semangat_config', cfg);
+  g.semangat_config = cfg;
+}
+
+// ── Add grup modal ──
+function openAddModal() {
+  const sel = $('#add-jid-select');
+  const existingJids = new Set(groups.map(x => x.jid));
+  const available = waGroups.filter(w => !existingJids.has(w.jid));
+  if (!waGroups.length) {
+    sel.innerHTML = '<option value="">Gagal memuat grup dari WA. Pastikan VPS URL diisi di Setting.</option>';
+  } else if (!available.length) {
+    sel.innerHTML = '<option value="">Semua grup sudah terdaftar</option>';
+  } else {
+    sel.innerHTML = '<option value="">-- Pilih grup (' + available.length + ') --</option>' + available.map(w =>
+      `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)} (${w.size} anggota)</option>`
+    ).join('');
+  }
+  $('#add-nama').value = '';
+  $('#add-deskripsi').value = '';
+  $('#add-modal').classList.add('show');
+}
+function closeAddModal() { $('#add-modal').classList.remove('show'); }
+
+async function addGrup() {
+  const jid = $('#add-jid-select').value;
+  const nama = $('#add-nama').value.trim();
+  if (!jid || !jid.includes('@g.us')) { toast('Pilih grup dulu', false); return; }
+  try {
+    await SB.post('grup_bot_groups', {
+      jid, nama,
+      deskripsi: $('#add-deskripsi').value.trim() || null,
+      aktif: true, allow_pii: false, semangat: false,
+      sources: ['botwa', 'autopilot'],
+      laporan_config: null,
+      semangat_config: null,
+      updated_at: new Date().toISOString(),
+    });
+    toast('Grup ditambahkan');
+    closeAddModal();
     load();
   } catch (e) {
     toast('Gagal: ' + e.message, false);
@@ -284,7 +464,7 @@ async function saveGrup() {
 }
 
 async function hapusGrup(id, nama) {
-  if (!confirm(`Hapus grup "${nama}"?`)) return;
+  if (!confirm(`Hapus grup "${nama}"? Data akan hilang permanen.`)) return;
   try {
     await SB.del('grup_bot_groups', `?id=eq.${id}`);
     toast('Grup dihapus');
@@ -294,7 +474,20 @@ async function hapusGrup(id, nama) {
   }
 }
 
-loadConfig().then(() => { load(); loadWaGroups(); });
+// Datalist untuk sumber
+function addSourceDatalist() {
+  if ($('#src-list')) return;
+  const dl = document.createElement('datalist');
+  dl.id = 'src-list';
+  ['botwa', 'autopilot'].forEach(s => { const o = document.createElement('option'); o.value = s; dl.appendChild(o); });
+  document.body.appendChild(dl);
+}
+
+loadConfig().then(() => {
+  addSourceDatalist();
+  load();
+  loadWaGroups();
+});
 </script>
 </body>
 </html>
