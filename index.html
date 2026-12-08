@@ -162,7 +162,7 @@ async function checkVps() {
   try {
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 5000);
-    const r = await fetch(`${CONFIG.VPS_URL}/health`, { signal: ctrl.signal });
+    const r = await fetch(`/api/vps?url=${encodeURIComponent(CONFIG.VPS_URL)}&path=/health`, { signal: ctrl.signal });
     const data = await r.json();
     el.innerHTML = `<span class="dot dot-green"></span> Online`;
     sub.textContent = data.wa_connected ? 'WA terhubung' : 'WA belum terhubung';

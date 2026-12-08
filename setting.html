@@ -192,7 +192,7 @@ async function pollQr(vpsUrl) {
   try {
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 5000);
-    const r = await fetch(`${vpsUrl}/qr`, { signal: ctrl.signal });
+    const r = await fetch(`/api/vps?url=${encodeURIComponent(vpsUrl)}&path=/qr`, { signal: ctrl.signal });
     const data = await r.json();
 
     const info = $('#wa-info');
