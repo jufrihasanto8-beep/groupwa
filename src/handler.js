@@ -83,7 +83,8 @@ async function handleGroupMessage(m) {
   if (!answer) answer = ERROR_TEXT;
 
   logEvent({
-    group: m.groupJid, msg_id: m.msgId || null, sender: trunc(m.senderName || '', 40),
+    group: m.groupJid, group_nama: group.nama || null, msg_id: m.msgId || null,
+    sender: trunc(m.senderName || '', 40),
     question, answer: trunc(answer, 4000), tools: toolLog, stop, error, ms: Date.now() - t0,
   });
   return answer;

@@ -33,8 +33,13 @@ function loadSources() {
   return sources;
 }
 
-/** Grup yang boleh dijawab: config/groups.json (lihat groups.example.json) */
+/** Grup yang boleh dijawab: Supabase (utama) + config/groups.json (fallback) */
 function loadGroups() {
+  // Kalau ada cache dari Supabase, pakai itu
+  if (config && config._supabaseGroups && config._supabaseGroups.length) {
+    return config._supabaseGroups;
+  }
+  // Fallback ke file lokal
   const file = path.join(__dirname, '..', 'config', 'groups.json');
   if (!fs.existsSync(file)) return [];
   try {
@@ -63,6 +68,10 @@ const config = {
       sessionId: process.env.BOTWA_SESSION_ID || '',
     },
   },
+  dashboard: {
+    url: (process.env.SUPABASE_DASHBOARD_URL || '').replace(/\/+$/, ''),
+    key: process.env.SUPABASE_DASHBOARD_KEY || '',
+  },
   companyName: process.env.COMPANY_NAME || 'Adsy',
   defaultAllowPii: bool(process.env.DEFAULT_ALLOW_PII, false),
   maxPerHour: int(process.env.MAX_PER_HOUR, 30),
@@ -74,6 +83,8 @@ const config = {
   timezone: 'Asia/Jakarta',
   sources: loadSources(),
   loadGroups,
+  /** Cache grup dari Supabase (di-refresh oleh index.js) */
+  _supabaseGroups: null,
 };
 
 module.exports = config;

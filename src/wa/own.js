@@ -85,8 +85,12 @@ async function start() {
       console.log('[wa] Scan QR ini dari WhatsApp nomor bot → Perangkat Tertaut → Tautkan perangkat:');
       qrTerm.generate(qr, { small: true });
     }
-    if (connection === 'open') console.log(`[wa] ✅ Terhubung sebagai ${jidUser(sock.user?.id)}`);
+    if (connection === 'open') {
+      console.log(`[wa] ✅ Terhubung sebagai ${jidUser(sock.user?.id)}`);
+      try { require('../index').setWaConnected(true); } catch {}
+    }
     if (connection === 'close') {
+      try { require('../index').setWaConnected(false); } catch {}
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code === DisconnectReason.loggedOut) {
         console.error('[wa] Logged out. Hapus folder auth_info/ lalu jalankan ulang untuk scan QR baru.');
