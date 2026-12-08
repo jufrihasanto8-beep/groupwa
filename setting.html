@@ -166,7 +166,7 @@ h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js">
 <script src="app.js"></script>
 <script>
 let qrInterval = null;
@@ -218,8 +218,9 @@ async function pollQr(vpsUrl) {
       qrBox.style.display = 'none';
       connBox.style.display = 'none';
     }
-  } catch {
-    $('#wa-info').innerHTML = '<span class="dot dot-red"></span> VPS tidak merespons. Pastikan URL benar dan bot sudah jalan.';
+  } catch (err) {
+    console.error('pollQr error:', err);
+    $('#wa-info').innerHTML = '<span class="dot dot-red"></span> ' + (err.message || 'VPS tidak merespons');
     $('#qr-container').style.display = 'none';
     $('#wa-connected').style.display = 'none';
     if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
