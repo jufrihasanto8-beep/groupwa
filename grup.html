@@ -159,14 +159,21 @@ h1 { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; alig
 <script>
 let groups = [];
 let waGroups = [];
+let vpsSources = []; // sumber Supabase yang aktif di VPS
 
 async function loadWaGroups() {
   await loadVpsUrl();
   if (!CONFIG.VPS_URL) return;
   try {
-    const r = await fetch(`/api/vps?url=${encodeURIComponent(CONFIG.VPS_URL)}&path=/groups`);
-    const data = await r.json();
-    waGroups = data.groups || [];
+    const [gRes, sRes] = await Promise.all([
+      fetch(`/api/vps?url=${encodeURIComponent(CONFIG.VPS_URL)}&path=/groups`),
+      fetch(`/api/vps?url=${encodeURIComponent(CONFIG.VPS_URL)}&path=/sources`),
+    ]);
+    const gData = await gRes.json();
+    waGroups = gData.groups || [];
+    const sData = await sRes.json();
+    vpsSources = (sData.sources || []).map(s => s.name);
+    updateSourceDatalist();
   } catch {}
 }
 
@@ -450,7 +457,7 @@ async function addGrup() {
       jid, nama,
       deskripsi: $('#add-deskripsi').value.trim() || null,
       aktif: true, allow_pii: false, semangat: false,
-      sources: ['botwa', 'autopilot'],
+      sources: vpsSources.length ? [...vpsSources] : ['botwa', 'autopilot'],
       laporan_config: null,
       semangat_config: null,
       updated_at: new Date().toISOString(),
@@ -474,17 +481,16 @@ async function hapusGrup(id, nama) {
   }
 }
 
-// Datalist untuk sumber
-function addSourceDatalist() {
-  if ($('#src-list')) return;
-  const dl = document.createElement('datalist');
-  dl.id = 'src-list';
-  ['botwa', 'autopilot'].forEach(s => { const o = document.createElement('option'); o.value = s; dl.appendChild(o); });
-  document.body.appendChild(dl);
+// Datalist untuk sumber — di-update setelah fetch /sources dari VPS
+function updateSourceDatalist() {
+  let dl = $('#src-list');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'src-list'; document.body.appendChild(dl); }
+  const names = vpsSources.length ? vpsSources : ['botwa', 'autopilot'];
+  dl.innerHTML = names.map(s => `<option value="${s}">`).join('');
 }
 
 loadConfig().then(() => {
-  addSourceDatalist();
+  updateSourceDatalist();
   load();
   loadWaGroups();
 });
