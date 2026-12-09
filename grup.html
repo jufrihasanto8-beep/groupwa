@@ -156,6 +156,49 @@ h1 { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; alig
   </div>
 </div>
 
+<!-- Modal reminder -->
+<div class="modal-bg" id="rem-modal" onclick="if(event.target===this)closeRemModal()">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeRemModal()">&times;</button>
+    <h2 id="rem-modal-title">Tambah Pengingat</h2>
+    <div class="field">
+      <label>Nama Pengingat</label>
+      <input id="rem-nama" placeholder="Sharing Knowledge, Rapat Rutin, dll">
+    </div>
+    <div class="field">
+      <label>Isi Pesan</label>
+      <textarea id="rem-pesan" rows="3" placeholder="Halo tim! Pekan ini yang belum sharing knowledge segera diselesaikan ya 💪"></textarea>
+      <div class="hint">Pakai {tema} untuk tema per hari, {hari} untuk nama hari otomatis</div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Jam Kirim (WIB)</label>
+        <input type="time" id="rem-jam" value="09:00" step="60">
+      </div>
+    </div>
+    <div class="field">
+      <label>Hari Kirim</label>
+      <div id="rem-hari" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="1" checked onchange="updateTemaFields({})"> Sen</label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="2" checked onchange="updateTemaFields({})"> Sel</label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="3" checked onchange="updateTemaFields({})"> Rab</label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="4" checked onchange="updateTemaFields({})"> Kam</label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="5" checked onchange="updateTemaFields({})"> Jum</label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="6" onchange="updateTemaFields({})"> Sab</label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" value="0" onchange="updateTemaFields({})"> Min</label>
+      </div>
+    </div>
+    <div class="field" id="rem-tema-wrap" style="display:none">
+      <label>Tema per Hari <span style="font-size:10px;color:var(--text2)">(karena pesan mengandung {tema})</span></label>
+      <div id="rem-tema-fields"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeRemModal()">Batal</button>
+      <button class="btn" onclick="submitReminder()">Simpan</button>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
 <script>
 let groups = [];
@@ -555,57 +598,94 @@ async function removeReminder(id, idx) {
   await saveReminders(id, rems);
 }
 
-function addReminder(id) {
-  const nama = prompt('Nama pengingat (misal: Sharing Knowledge, Rapat Rutin):');
-  if (!nama) return;
-  const pesan = prompt('Isi pesan (pakai {tema} untuk tema per hari, {hari} untuk nama hari):', `Reminder: ${nama} hari ini ya tim! 🔔`);
-  if (!pesan) return;
-  const jam = prompt('Jam kirim WIB (HH:MM):', '09:00');
-  if (!jam) return;
-  const hariStr = prompt('Hari kirim (0=Min,1=Sen,...,6=Sab, pisah koma):', '1,2,3,4,5');
-  if (!hariStr) return;
-  const hari = hariStr.split(',').map(h => parseInt(h.trim())).filter(h => h >= 0 && h <= 6);
+// Modal reminder state
+let remGrupId = null;
+let remEditIdx = null; // null = tambah baru, number = edit index
+
+function openRemModal(id, idx) {
+  remGrupId = id;
+  remEditIdx = idx != null ? idx : null;
+  const isEdit = idx != null;
+  const r = isEdit ? getReminders(id)[idx] : null;
+
+  $('#rem-modal-title').textContent = isEdit ? 'Edit Pengingat' : 'Tambah Pengingat';
+  $('#rem-nama').value = r?.nama || '';
+  $('#rem-pesan').value = r?.pesan || '';
+  $('#rem-jam').value = r?.jam || '09:00';
+
+  // Set hari checkboxes
+  const hariSet = new Set(r?.hari || [1,2,3,4,5]);
+  $('#rem-hari').querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.checked = hariSet.has(parseInt(cb.value));
+  });
+
+  // Tema fields
+  updateTemaFields(r?.tema || {});
+
+  // Listen pesan change untuk show/hide tema
+  $('#rem-pesan').oninput = () => updateTemaFields(r?.tema || {});
+
+  $('#rem-modal').classList.add('show');
+}
+function closeRemModal() { $('#rem-modal').classList.remove('show'); }
+
+function addReminder(id) { openRemModal(id); }
+function editReminder(id, idx) { openRemModal(id, idx); }
+
+function getSelectedHari() {
+  return [...$('#rem-hari').querySelectorAll('input:checked')].map(cb => parseInt(cb.value));
+}
+
+function updateTemaFields(existingTema) {
+  const wrap = $('#rem-tema-wrap');
+  const container = $('#rem-tema-fields');
+  const pesan = $('#rem-pesan').value;
+  if (!pesan.includes('{tema}')) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  const hari = getSelectedHari();
+  container.innerHTML = hari.map(h =>
+    `<div class="field-row" style="margin-bottom:4px">
+      <div class="field" style="flex:0 0 50px"><label>${HARI[h]}</label></div>
+      <div class="field"><input id="rem-tema-${h}" value="${escHtml(existingTema[String(h)] || '')}" placeholder="Tema ${HARI[h]}"></div>
+    </div>`
+  ).join('');
+}
+
+async function submitReminder() {
+  const nama = $('#rem-nama').value.trim();
+  const pesan = $('#rem-pesan').value.trim();
+  const jam = $('#rem-jam').value;
+  const hari = getSelectedHari();
+
+  if (!nama) { toast('Nama pengingat wajib diisi', false); return; }
+  if (!pesan) { toast('Isi pesan wajib diisi', false); return; }
+  if (!jam) { toast('Jam wajib diisi', false); return; }
+  if (!hari.length) { toast('Pilih minimal 1 hari', false); return; }
 
   let tema = null;
   if (pesan.includes('{tema}')) {
     tema = {};
     for (const h of hari) {
-      const t = prompt(`Tema untuk ${HARI[h]}:`, '');
-      if (t) tema[String(h)] = t;
+      const el = $(`#rem-tema-${h}`);
+      if (el && el.value.trim()) tema[String(h)] = el.value.trim();
     }
   }
 
-  const rems = [...getReminders(id)];
-  rems.push({ nama, pesan, jam, hari, tema, aktif: true });
-  saveReminders(id, rems);
-}
+  const rems = [...getReminders(remGrupId)];
+  const entry = { nama, pesan, jam, hari, tema, aktif: true };
 
-function editReminder(id, idx) {
-  const rems = [...getReminders(id)];
-  const r = { ...rems[idx] };
-  const nama = prompt('Nama:', r.nama);
-  if (nama === null) return;
-  r.nama = nama;
-  const pesan = prompt('Pesan ({tema} = tema hari, {hari} = nama hari):', r.pesan);
-  if (pesan === null) return;
-  r.pesan = pesan;
-  const jam = prompt('Jam (HH:MM):', r.jam);
-  if (jam === null) return;
-  r.jam = jam;
-  const hariStr = prompt('Hari (0-6, koma):', (r.hari||[]).join(','));
-  if (hariStr === null) return;
-  r.hari = hariStr.split(',').map(h => parseInt(h.trim())).filter(h => h >= 0 && h <= 6);
-
-  if (pesan.includes('{tema}')) {
-    r.tema = r.tema || {};
-    for (const h of r.hari) {
-      const t = prompt(`Tema ${HARI[h]}:`, r.tema[String(h)] || '');
-      if (t !== null) r.tema[String(h)] = t;
-    }
+  if (remEditIdx != null) {
+    entry.aktif = rems[remEditIdx]?.aktif !== false;
+    rems[remEditIdx] = entry;
+  } else {
+    rems.push(entry);
   }
 
-  rems[idx] = r;
-  saveReminders(id, rems);
+  await saveReminders(remGrupId, rems);
+  closeRemModal();
 }
 
 // Semangat config
