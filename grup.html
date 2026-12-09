@@ -85,6 +85,7 @@ h1 { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; alig
 .source-item .del { background: none; border: none; color: var(--red); cursor: pointer; font-size: 15px; padding: 0 2px; margin-left: auto; }
 .source-add { display: flex; gap: 6px; margin-top: 6px; }
 .source-add input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 6px; font-size: 12px; flex: 1; }
+.src-laporan { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
 
 .card-actions { display: flex; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 
@@ -205,15 +206,21 @@ function render() {
 
 function renderCard(g, idx) {
   const cfg = g.laporan_config || {};
-  const jadwal = cfg.jadwal || [];
   const sources = g.sources || [];
   const semCfg = g.semangat_config || {};
+
+  // Count total jadwal across all sources
+  let totalJadwal = 0;
+  for (const src of sources) {
+    const srcCfg = cfg[src];
+    if (srcCfg && srcCfg.template && srcCfg.jadwal) totalJadwal += srcCfg.jadwal.length;
+  }
 
   // Badges
   const badges = [];
   badges.push(g.aktif ? '<span class="badge badge-on">Aktif</span>' : '<span class="badge badge-off">Nonaktif</span>');
   if (g.allow_pii) badges.push('<span class="badge badge-yellow">PII</span>');
-  if (cfg.template && jadwal.length) badges.push(`<span class="badge badge-blue">Laporan ${jadwal.length}x</span>`);
+  if (totalJadwal) badges.push(`<span class="badge badge-blue">Laporan ${totalJadwal}x</span>`);
   if (g.semangat) badges.push('<span class="badge badge-on">Semangat</span>');
   sources.forEach(s => badges.push(`<span class="tag">${escHtml(s)}</span>`));
 
@@ -259,34 +266,12 @@ function renderCard(g, idx) {
         </div>
       </div>
 
-      <!-- LAPORAN OTOMATIS -->
+      <!-- LAPORAN OTOMATIS (per sumber) -->
       <div class="section">
         <div class="section-title">Laporan Otomatis</div>
-        <div class="field-row">
-          <div class="field">
-            <label>Template</label>
-            <select id="tpl-${g.id}" onchange="onTemplateChange(${g.id})">
-              <option value="" ${!cfg.template ? 'selected' : ''}>-- Tidak ada --</option>
-              <option value="akuisisi" ${cfg.template === 'akuisisi' ? 'selected' : ''}>Akuisisi (lead, closing, omzet, per advertiser)</option>
-            </select>
-          </div>
-        </div>
-        <div id="jadwal-wrap-${g.id}" style="${cfg.template ? '' : 'display:none'}">
-          <label style="font-size:11px;color:var(--text2);margin-bottom:4px;display:block">Jadwal Kirim (WIB)</label>
-          <div class="jadwal-list" id="jadwal-${g.id}">
-            ${jadwal.map((j, ji) => jadwalItemHtml(g.id, j, ji)).join('')}
-            ${!jadwal.length ? '<div style="font-size:12px;color:var(--text2);padding:4px">Belum ada jadwal</div>' : ''}
-          </div>
-          <div class="jadwal-add">
-            <input type="time" id="jam-${g.id}" value="09:40" step="60">
-            <select id="tipe-${g.id}">
-              <option value="intraday">Intraday (00:00 s/d jam)</option>
-              <option value="rekap">Rekap (kemarin full)</option>
-            </select>
-            <button class="btn btn-xs" onclick="addJadwal(${g.id})">+</button>
-          </div>
-          <div class="hint">Intraday = data dari jam 00:00 sampai jam laporan hari ini. Rekap = data kemarin satu hari penuh.</div>
-        </div>
+        <div class="hint" style="margin-bottom:10px">Setiap sumber data punya jadwal & template sendiri. Pilih template lalu tambah jadwal kirim.</div>
+        ${sources.map(src => renderSourceLaporan(g, src)).join('')}
+        ${!sources.length ? '<div style="font-size:12px;color:var(--text2);padding:4px">Tambahkan sumber data di atas dulu</div>' : ''}
       </div>
 
       <!-- SEMANGAT -->
@@ -322,8 +307,48 @@ function renderCard(g, idx) {
   </div>`;
 }
 
-function jadwalItemHtml(gid, j, ji) {
-  return `<div class="jadwal-item"><span class="jam">${j.jam}</span><span class="tipe">${j.tipe === 'rekap' ? 'Rekap (kemarin)' : 'Intraday'}</span><button class="del" onclick="removeJadwal(${gid},${ji})">&times;</button></div>`;
+function renderSourceLaporan(g, src) {
+  const cfg = g.laporan_config || {};
+  const srcCfg = cfg[src] || {};
+  const jadwal = srcCfg.jadwal || [];
+  const tpl = srcCfg.template || '';
+  const srcId = `${g.id}-${src}`;
+
+  return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="font-weight:600;font-size:13px;color:var(--accent)">${escHtml(src)}</span>
+      ${jadwal.length ? '<span class="badge badge-blue" style="font-size:10px">' + jadwal.length + 'x jadwal</span>' : ''}
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Template</label>
+        <select id="tpl-${srcId}" onchange="onSourceTemplateChange(${g.id},'${src}')">
+          <option value="" ${!tpl ? 'selected' : ''}>-- Tidak ada --</option>
+          <option value="akuisisi" ${tpl === 'akuisisi' ? 'selected' : ''}>Akuisisi (lead, closing, omzet, per advertiser)</option>
+          <option value="cs_ai" ${tpl === 'cs_ai' ? 'selected' : ''}>CS AI (chat, closing rate, performa realtime)</option>
+        </select>
+      </div>
+    </div>
+    <div id="jadwal-wrap-${srcId}" style="${tpl ? '' : 'display:none'}">
+      <label style="font-size:11px;color:var(--text2);margin-bottom:4px;display:block">Jadwal Kirim (WIB)</label>
+      <div class="jadwal-list" id="jadwal-${srcId}">
+        ${jadwal.map((j, ji) => jadwalItemHtml(g.id, src, j, ji)).join('')}
+        ${!jadwal.length ? '<div style="font-size:12px;color:var(--text2);padding:4px">Belum ada jadwal</div>' : ''}
+      </div>
+      <div class="jadwal-add">
+        <input type="time" id="jam-${srcId}" value="09:40" step="60">
+        <select id="tipe-${srcId}">
+          <option value="intraday">Intraday (00:00 s/d jam)</option>
+          <option value="rekap">Rekap (kemarin full)</option>
+        </select>
+        <button class="btn btn-xs" onclick="addJadwal(${g.id},'${src}')">+</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function jadwalItemHtml(gid, src, j, ji) {
+  return `<div class="jadwal-item"><span class="jam">${j.jam}</span><span class="tipe">${j.tipe === 'rekap' ? 'Rekap (kemarin)' : 'Intraday'}</span><button class="del" onclick="removeJadwal(${gid},'${src}',${ji})">&times;</button></div>`;
 }
 
 function toggleCard(id) {
@@ -371,32 +396,51 @@ async function removeSource(id, idx) {
 // ── Laporan config ──
 function getLaporanConfig(id) {
   const g = groups.find(x => x.id === id);
-  return g?.laporan_config || {};
+  const cfg = g?.laporan_config || {};
+  // Migrasi format lama (flat {template, jadwal}) ke per-source
+  if (cfg.template && cfg.jadwal) {
+    const migrated = {};
+    const sources = g?.sources || [];
+    // Assign old config to first source that makes sense
+    if (sources.length) {
+      migrated[sources[0]] = { template: cfg.template, jadwal: cfg.jadwal };
+    }
+    return migrated;
+  }
+  return cfg;
 }
 
-function onTemplateChange(id) {
-  const tpl = $(`#tpl-${id}`).value;
-  $(`#jadwal-wrap-${id}`).style.display = tpl ? 'block' : 'none';
+function onSourceTemplateChange(id, src) {
+  const srcId = `${id}-${src}`;
+  const tpl = $(`#tpl-${srcId}`).value;
+  $(`#jadwal-wrap-${srcId}`).style.display = tpl ? 'block' : 'none';
 }
 
-async function addJadwal(id) {
-  const jam = $(`#jam-${id}`).value;
-  const tipe = $(`#tipe-${id}`).value;
+async function addJadwal(id, src) {
+  const srcId = `${id}-${src}`;
+  const jam = $(`#jam-${srcId}`).value;
+  const tipe = $(`#tipe-${srcId}`).value;
   if (!jam) return;
   const cfg = { ...getLaporanConfig(id) };
-  cfg.jadwal = cfg.jadwal || [];
-  if (cfg.jadwal.some(j => j.jam === jam)) { toast('Jam sudah ada', false); return; }
-  cfg.jadwal.push({ jam, tipe });
-  cfg.jadwal.sort((a, b) => a.jam.localeCompare(b.jam));
-  cfg.template = $(`#tpl-${id}`).value || cfg.template;
+  if (!cfg[src]) cfg[src] = { template: '', jadwal: [] };
+  const srcCfg = { ...cfg[src] };
+  srcCfg.jadwal = [...(srcCfg.jadwal || [])];
+  if (srcCfg.jadwal.some(j => j.jam === jam)) { toast('Jam sudah ada di ' + src, false); return; }
+  srcCfg.jadwal.push({ jam, tipe });
+  srcCfg.jadwal.sort((a, b) => a.jam.localeCompare(b.jam));
+  srcCfg.template = $(`#tpl-${srcId}`).value || srcCfg.template;
+  cfg[src] = srcCfg;
   await patchField(id, 'laporan_config', cfg);
   load();
 }
 
-async function removeJadwal(id, idx) {
+async function removeJadwal(id, src, idx) {
   const cfg = { ...getLaporanConfig(id) };
-  cfg.jadwal = cfg.jadwal || [];
-  cfg.jadwal.splice(idx, 1);
+  if (!cfg[src]) return;
+  const srcCfg = { ...cfg[src] };
+  srcCfg.jadwal = [...(srcCfg.jadwal || [])];
+  srcCfg.jadwal.splice(idx, 1);
+  cfg[src] = srcCfg;
   await patchField(id, 'laporan_config', cfg);
   load();
 }
@@ -405,10 +449,18 @@ async function removeJadwal(id, idx) {
 async function saveCard(id) {
   const g = groups.find(x => x.id === id);
   if (!g) return;
-  // Collect template
-  const tpl = $(`#tpl-${id}`).value;
-  const cfg = { ...getLaporanConfig(id), template: tpl };
-  if (!tpl) cfg.jadwal = [];
+  // Collect per-source templates
+  const sources = g.sources || [];
+  const cfg = { ...getLaporanConfig(id) };
+  for (const src of sources) {
+    const srcId = `${id}-${src}`;
+    const tplEl = $(`#tpl-${srcId}`);
+    if (!tplEl) continue;
+    const tpl = tplEl.value;
+    if (!cfg[src]) cfg[src] = { template: '', jadwal: [] };
+    cfg[src] = { ...cfg[src], template: tpl };
+    if (!tpl) cfg[src].jadwal = [];
+  }
   try {
     await SB.patch('grup_bot_groups', `?id=eq.${id}`, { laporan_config: cfg, updated_at: new Date().toISOString() });
     g.laporan_config = cfg;
