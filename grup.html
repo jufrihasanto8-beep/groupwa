@@ -216,7 +216,7 @@ async function loadWaGroups() {
       fetch(`/api/vps?url=${encodeURIComponent(CONFIG.VPS_URL)}&path=/templates`),
     ]);
     const gData = await gRes.json();
-    waGroups = gData.groups || [];
+    waGroups = (gData.groups || []).map(w => ({ jid: w.jid, nama: w.subject || w.nama || w.jid }));
     const sData = await sRes.json();
     vpsSources = (sData.sources || []).map(s => s.name);
     const tData = await tRes.json();
@@ -708,7 +708,7 @@ function openAddModal() {
     sel.innerHTML = '<option value="">Semua grup sudah terdaftar</option>';
   } else {
     sel.innerHTML = '<option value="">-- Pilih grup (' + available.length + ') --</option>' + available.map(w =>
-      `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)} (${w.size} anggota)</option>`
+      `<option value="${escHtml(w.jid)}" data-nama="${escHtml(w.nama)}">${escHtml(w.nama)}</option>`
     ).join('');
   }
   $('#add-nama').value = '';
