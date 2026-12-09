@@ -280,6 +280,7 @@ function renderCard(g, idx) {
   badges.push(g.aktif ? '<span class="badge badge-on">Aktif</span>' : '<span class="badge badge-off">Nonaktif</span>');
   if (g.allow_pii) badges.push('<span class="badge badge-yellow">PII</span>');
   if (totalJadwal) badges.push(`<span class="badge badge-blue">Laporan ${totalJadwal}x</span>`);
+  if (g.knowledge_config?.aktif) badges.push('<span class="badge badge-blue">Knowledge</span>');
   if (g.semangat) badges.push('<span class="badge badge-on">Semangat</span>');
   sources.forEach(s => badges.push(`<span class="tag">${escHtml(s)}</span>`));
 
@@ -341,6 +342,31 @@ function renderCard(g, idx) {
           ${renderReminders(g)}
         </div>
         <button class="btn btn-xs" onclick="addReminder(${g.id})" style="margin-top:6px">+ Tambah Pengingat</button>
+      </div>
+
+      <!-- KNOWLEDGE TIPS -->
+      <div class="section">
+        <div class="section-title">Knowledge Tips</div>
+        <div class="hint" style="margin-bottom:8px">AI generate tips/materi edukatif harian sesuai divisi grup (otomatis dari template laporan yang aktif).</div>
+        <div class="toggle-row">
+          <div class="label">Kirim knowledge tips<small>Tips harian AI berdasarkan divisi + data real</small></div>
+          <label class="toggle"><input type="checkbox" ${knCfg(g).aktif ? 'checked' : ''} onchange="patchKnowledge(${g.id},'aktif',this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="field-row" style="margin-top:8px">
+          <div class="field">
+            <label>Jam Kirim (WIB)</label>
+            <input type="time" value="${escHtml(knCfg(g).jam || '08:30')}" step="60" onchange="patchKnowledge(${g.id},'jam',this.value)">
+          </div>
+          <div class="field">
+            <label>Hari Kirim</label>
+            <div id="kn-hari-${g.id}" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
+              ${[['1','Sen'],['2','Sel'],['3','Rab'],['4','Kam'],['5','Jum'],['6','Sab'],['0','Min']].map(([v,l]) =>
+                '<label style="font-size:11px;display:flex;align-items:center;gap:2px;cursor:pointer"><input type="checkbox" value="'+v+'" '+(knHari(g).includes(parseInt(v))?'checked':'')+' onchange="patchKnowledgeHari('+g.id+')"> '+l+'</label>'
+              ).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:4px">Divisi terdeteksi: <strong>${detectDivisi(g)}</strong> — topik otomatis disesuaikan</div>
       </div>
 
       <!-- SEMANGAT -->
@@ -686,6 +712,37 @@ async function submitReminder() {
 
   await saveReminders(remGrupId, rems);
   closeRemModal();
+}
+
+// Knowledge config helpers
+function knCfg(g) { return g.knowledge_config || {}; }
+function knHari(g) { return knCfg(g).hari || [1,2,3,4,5]; }
+function detectDivisi(g) {
+  const cfg = g.laporan_config;
+  if (!cfg || typeof cfg !== 'object') return 'umum';
+  const templates = new Set();
+  for (const v of Object.values(cfg)) { if (v?.template) templates.add(v.template); }
+  if (templates.has('marketplace')) return 'marketplace';
+  if (templates.has('akuisisi')) return 'akuisisi';
+  if (templates.has('crm')) return 'crm';
+  return 'umum';
+}
+async function patchKnowledge(id, key, value) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  const cfg = { ...(g.knowledge_config || {}), [key]: value };
+  if (!cfg.hari) cfg.hari = [1,2,3,4,5];
+  if (!cfg.jam) cfg.jam = '08:30';
+  await patchField(id, 'knowledge_config', cfg);
+  g.knowledge_config = cfg;
+}
+async function patchKnowledgeHari(id) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  const container = $(`#kn-hari-${id}`);
+  if (!container) return;
+  const hari = [...container.querySelectorAll('input:checked')].map(c => parseInt(c.value));
+  await patchKnowledge(id, 'hari', hari);
 }
 
 // Semangat config
