@@ -206,7 +206,18 @@ function render() {
     grid.innerHTML = '<div class="empty">Belum ada grup. Klik + Tambah Grup.</div>';
     return;
   }
+  // Simpan card yang sedang terbuka
+  const openIds = new Set();
+  grid.querySelectorAll('.grup-card.open').forEach(el => {
+    const id = el.id.replace('card-', '');
+    if (id) openIds.add(id);
+  });
   grid.innerHTML = groups.map((g, idx) => renderCard(g, idx)).join('');
+  // Buka kembali card yang tadi terbuka
+  openIds.forEach(id => {
+    const card = $(`#card-${id}`);
+    if (card) card.classList.add('open');
+  });
 }
 
 function renderCard(g, idx) {
